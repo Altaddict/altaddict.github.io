@@ -1,4 +1,5 @@
 /* Hilfe, Anfragen und Rechtstexte. AGB und Datenschutz sind Vorlagen: vor dem Veröffentlichen prüfen. */
+import { hasChat, openChat } from './chat.js';
 import { html, $, state, api, go, moment, tag, TICKET, toast, onSubmit, isStatic } from './lib.js';
 
 export const missing = () => html`<div class="stack"><h1>Diese Seite gibt es nicht</h1><p>Vielleicht wurde die Mod entfernt oder der Link ist falsch.</p><a class="btn main" href="/">Alle Mods ansehen</a></div>`;
@@ -23,9 +24,10 @@ export async function help({ show, query }) {
     ${state.user ? html`<form class="stack"><label class="field"><span>Betreff</span><input name="subject" required minlength="3" maxlength="120" value="${query.get('betreff') || ''}" /></label>
       <label class="field"><span>Nachricht</span><textarea name="message" rows="5" required minlength="5" maxlength="4000"></textarea></label><p class="err" data-err></p><button class="btn main wide" type="submit">Absenden</button></form>
       ${tickets.length ? html`<h3>Deine Anfragen</h3><div class="lines">${tickets.map((t) => html`<a href="/hilfe/${t.id}"><strong class="break">${t.subject}</strong>${tag(t.status, TICKET[t.status])}</a>`)}</div>` : ''}`
-      : isStatic ? html`${s.discord_url ? html`<a class="btn main wide" href="${s.discord_url}" target="_blank" rel="noopener noreferrer">Auf Discord schreiben</a>` : ''}${s.contact_email ? html`<a class="btn wide" href="mailto:${s.contact_email}">E-Mail schreiben</a>` : ''}${s.discord_url || s.contact_email ? '' : html`<p>Hier steht bald ein Kontakt.</p>`}`
+      : isStatic ? html`${hasChat() ? html`<button class="btn main wide" type="button" data-chat>Live-Chat öffnen</button>` : ''}${s.discord_url ? html`<a class="btn main wide" href="${s.discord_url}" target="_blank" rel="noopener noreferrer">Auf Discord schreiben</a>` : ''}${s.contact_email ? html`<a class="btn wide" href="mailto:${s.contact_email}">E-Mail schreiben</a>` : ''}${hasChat() || s.discord_url || s.contact_email ? '' : html`<p>Hier steht bald ein Kontakt.</p>`}`
       : html`<p>Melde dich an, damit wir dir hier antworten können.</p><a class="btn main wide" href="/login?weiter=/hilfe">Anmelden</a>`}
     ${s.contact_email && !isStatic ? html`<p class="small">Oder per E-Mail: <a href="mailto:${s.contact_email}" class="break">${s.contact_email}</a></p>` : ''}</aside></div>`);
+  root?.querySelector('[data-chat]')?.addEventListener('click', openChat);
   const f = root && $('form', root);
   if (f) onSubmit(f, async (v) => { const { id } = await api('/account/tickets', { method: 'POST', body: v }); go(`/hilfe/${id}`); });
 }
@@ -58,8 +60,9 @@ export async function privacy({ show }) {
   if (isStatic) {
     show('Datenschutz', doc('Datenschutzerklärung', [
       ['Verantwortlich', html`<p>Verantwortlich ist die im <a href="/impressum">Impressum</a> genannte Person.</p>`],
-      ['Was diese Seite speichert', html`<p>Nichts. Es gibt keine Konten, keine Cookies, keine Werbung und kein Tracking.</p>`],
+      ['Was diese Seite speichert', html`<p>${hasChat() ? 'Nichts, solange du den Live-Chat nicht öffnest.' : 'Nichts.'} Es gibt keine Konten, keine Werbung und kein Tracking.</p>`],
       ['Hosting', html`<p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). GitHub verarbeitet beim Aufruf deine IP-Adresse, um die Seite auszuliefern und abzusichern (Art. 6 Abs. 1 f DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von GitHub</a>.</p>`],
+      ...(hasChat() ? [['Live-Chat', html`<p>Der Chat läuft über tawk.to inc. (USA). Er wird erst geladen, wenn du ihn öffnest. Dann verarbeitet tawk.to deine IP-Adresse und deine Nachrichten und kann Cookies setzen. Mehr dazu in der <a href="https://www.tawk.to/privacy-policy/" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von tawk.to</a>.</p>`]] : []),
       ['Kontakt', html`<p>Schreibst du uns über Discord oder per E-Mail, nutzen wir deine Angaben nur, um dir zu antworten.</p>`],
       ['Deine Rechte', html`<p>Du kannst Auskunft, Berichtigung und Löschung verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>`],
     ]));

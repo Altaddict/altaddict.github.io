@@ -3,6 +3,7 @@ import { html, put, $, state, api, go, toast, isStatic } from './lib.js';
 import * as shop from './shop.js';
 import * as account from './account.js';
 import * as info from './info.js';
+import { chatButton } from './chat.js';
 import * as client from './client.js';
 import * as admin from './admin.js';
 
@@ -46,6 +47,8 @@ function chrome() {
     <nav aria-label="Rechtliches">${isStatic ? '' : html`<a href="/agb">AGB</a>`}<a href="/datenschutz">Datenschutz</a><a href="/impressum">Impressum</a><a href="/lizenzen">Lizenzen</a>
     ${s.discord_url ? html`<a href="${s.discord_url}" target="_blank" rel="noopener noreferrer">Discord</a>` : ''}</nav></div>`);
 }
+
+document.addEventListener('user', chatButton);
 
 let token = 0;
 async function render() {
@@ -92,5 +95,5 @@ document.addEventListener('click', (e) => {
 });
 
 Promise.all([api('/config'), api('/auth/me')])
-  .then(([config, me]) => { state.config = config; state.user = me.user; return render(); })
+  .then(([config, me]) => { state.config = config; state.user = me.user; chatButton(); return render(); })
   .catch((e) => { put($('#view'), html`<h1>Der Shop ist gerade nicht erreichbar</h1><p>${e.message} Lade die Seite gleich nochmal.</p>`); toast(e.message, true); });

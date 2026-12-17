@@ -1,57 +1,127 @@
 /* Eigener Client: Module auswählen und Anfrage schicken. Neue Module einfach in MODULES eintragen. */
+import { hasChat, openChat } from './chat.js';
 import { html, put, $, $$, state, api, go, toast, onSubmit, isStatic } from './lib.js';
 
 const MODULES = {
-  Crystal: [
+  Combat: [
     ['AutoHitCrystal', 'Setzt Obsidian und Crystal und schlägt zu'],
     ['AutoCrystal', 'Setzt und sprengt Crystals'],
     ['CrystalOptimizer', 'Crystals verschwinden sofort nach dem Schlag'],
     ['AnchorMacro', 'Lädt den Anchor und zündet ihn'],
     ['DoubleAnchor', 'Zwei Anchor direkt nacheinander'],
-    ['AutoDoubleHand', 'Nimmt ein zweites Totem in die Hand'],
-  ],
-  Mace: [
     ['AutoMace', 'Schlägt im Fall mit der Mace zu'],
     ['MaceSwap', 'Wechselt beim Schlag auf die Mace'],
     ['BreachSwap', 'Wechselt beim Schlag auf die Breach-Mace'],
     ['StunSlam', 'Bricht das Schild und schlägt mit der Mace nach'],
+    ['MaceBomber', 'Mace-Angriffe aus der Luft'],
+    ['SpearSwap', 'Wechselt beim Schlag auf den Speer'],
+    ['ElytraSwap', 'Tauscht Elytra und Brustplatte'],
     ['AutoWindCharge', 'Wirft eine Wind Charge unter dich'],
-  ],
-  Schwert: [
     ['TriggerBot', 'Schlägt, wenn du auf einen Gegner zielst'],
+    ['KillAura', 'Schlägt Gegner in deiner Nähe'],
     ['AimAssist', 'Hilft beim Zielen'],
     ['AutoClicker', 'Klickt für dich'],
     ['ShieldBreaker', 'Wechselt auf die Axt gegen Schilde'],
+    ['NoHitDelay', 'Keine Pause nach einem Schlag ins Leere'],
     ['AutoWTap', 'Setzt den Sprint nach jedem Treffer neu'],
     ['AutoJumpReset', 'Springt, wenn du getroffen wirst'],
-    ['Hitboxes', 'Größere Trefferfläche'],
+    ['HitBox', 'Größere Trefferfläche'],
+    ['StaticHitBoxes', 'Trefferfläche ändert sich nicht bei Bewegungen'],
   ],
-  Inventar: [
+  Totem: [
+    ['AutoTotem', 'Hält immer ein Totem in der zweiten Hand'],
     ['AutoInventoryTotem', 'Legt im Inventar ein neues Totem in die Hand'],
     ['HoverTotem', 'Nimmt das Totem, über dem die Maus ist'],
-    ['AutoTotem', 'Hält immer ein Totem in der zweiten Hand'],
+    ['TotemOffhand', 'Legt ein Totem in die zweite Hand'],
+    ['AutoDoubleHand', 'Nimmt ein zweites Totem in die Hand'],
+  ],
+  Misc: [
+    ['FastPlace', 'Setzt Blöcke schneller'],
+    ['FreeCam', 'Kamera frei bewegen'],
+    ['FreeLook', 'Umsehen, ohne dich zu drehen'],
+    ['AutoFirework', 'Zündet Raketen beim Fliegen'],
+    ['ElytraGlide', 'Längeres Gleiten mit der Elytra'],
+    ['AutoSprint', 'Sprintet immer'],
+    ['KeyPearl', 'Wirft eine Perle auf Knopfdruck'],
+    ['AutoTool', 'Nimmt das passende Werkzeug'],
+    ['SwingSpeed', 'Tempo der Schlagbewegung'],
+    ['AutoEat', 'Isst bei Hunger'],
+    ['AutoMine', 'Baut automatisch ab'],
     ['AutoPot', 'Wirft Heiltränke bei wenig Leben'],
     ['AutoPotRefill', 'Füllt Tränke in die Hotbar nach'],
     ['AutoArmor', 'Zieht die beste Rüstung an'],
-    ['AutoEat', 'Isst bei Hunger'],
     ['ChestStealer', 'Räumt Kisten schnell leer'],
+    ['CoordSnapper', 'Kopiert deine Koordinaten'],
+    ['NameProtect', 'Versteckt deinen Namen auf deinem Bildschirm'],
+    ['SkinProtect', 'Versteckt deinen Skin auf deinem Bildschirm'],
+    ['PlayerDetection', 'Meldet, wenn Spieler in der Nähe sind'],
   ],
-  Bewegung: [
-    ['AutoSprint', 'Sprintet immer'],
-    ['ElytraSwap', 'Tauscht Elytra und Brustplatte'],
-    ['AutoFirework', 'Zündet Raketen beim Fliegen'],
-    ['KeyPearl', 'Wirft eine Perle auf Knopfdruck'],
-    ['FastPlace', 'Setzt Blöcke schneller'],
+  Macros: [
+    ['AutoTpa', 'Schickt oder nimmt TPA-Anfragen an'],
+    ['AutoRTP', 'Teleportiert dich zufällig'],
+    ['TPMacro', 'Teleport auf Knopfdruck'],
+    ['SpawnerProtect', 'Baut Spawner ab, wenn jemand kommt'],
+    ['SpawnerOrder', 'Liefert Spawner-Beute an Orders'],
+    ['SpawnerDropper', 'Wirft die Beute aus Spawnern'],
+    ['AutoSpawnerSell', 'Verkauft die Beute aus Spawnern'],
+    ['AutoSell', 'Verkauft ausgewählte Items'],
+    ['AHSell', 'Stellt Items ins Auktionshaus'],
+    ['AuctionSniper', 'Kauft günstige Auktionen'],
+    ['MarketFlipper', 'Kauft günstig und verkauft teurer'],
+    ['ShulkerDropper', 'Wirft Shulker aus'],
+    ['OrderDropper', 'Wirft Items aus Orders'],
+    ['PanicPay', 'Schickt dein Geld im Notfall an einen Freund'],
   ],
-  Anzeige: [
+  Donut: [
+    ['ChunkFinder', 'Markiert auffällige Chunks'],
+    ['ChunkFinderBetter', 'Genauere Version vom ChunkFinder'],
+    ['PrimeChunkFinder', 'Markiert die besten Chunks'],
+    ['SusChunkFinder', 'Markiert verdächtige Chunks'],
+    ['SusChunkV2', 'Neuere Version vom SusChunkFinder'],
+    ['NoGeodeFinder', 'Lässt Geoden bei der Suche weg'],
+    ['BlockEntityDebug', 'Zeigt Infos zu Kisten, Spawnern und Co.'],
+    ['RegionMap', 'Karte der Regionen'],
+    ['AntiTrap', 'Blendet Fallen wie Rüstungsständer aus'],
+    ['OGScoreboard', 'Altes Scoreboard'],
+    ['FakeScoreboard', 'Eigene Werte im Scoreboard, nur für dich sichtbar'],
+    ['StaffList', 'Zeigt Teammitglieder, die online sind'],
+  ],
+  Render: [
     ['PlayerESP', 'Zeigt Spieler durch Wände'],
     ['StorageESP', 'Zeigt Kisten und Spawner durch Wände'],
+    ['BlockESP', 'Zeigt ausgewählte Blöcke durch Wände'],
+    ['HoleESP', 'Markiert sichere Löcher'],
+    ['BedrockESP', 'Markiert Bedrock'],
+    ['BlockNotifier', 'Meldet gefundene Blöcke'],
+    ['SpawnerNotify', 'Meldet gefundene Spawner'],
     ['Tracers', 'Linien zu anderen Spielern'],
+    ['BodyTracers', 'Linien bis zum Körper der Spieler'],
     ['NameTags', 'Große Namen mit Leben und Rüstung'],
     ['TargetHUD', 'Infos über deinen Gegner'],
-    ['FreeCam', 'Kamera frei bewegen'],
+    ['BlockOverlay', 'Eigene Farbe für den anvisierten Block'],
+    ['SwingAnimations', 'Eigene Schlag-Animationen'],
+    ['CustomTotem', 'Eigenes Totem-Aussehen'],
+    ['CustomTools', 'Eigenes Werkzeug-Aussehen'],
+    ['CSGOKnives', 'Messer statt Schwerter'],
+    ['3DCharacter', 'Deine Figur in 3D auf dem Bildschirm'],
+    ['HandAura', 'Leuchten um die Hand'],
+    ['SkyShaders', 'Eigener Himmel'],
+    ['Halloween', 'Halloween-Aussehen'],
     ['Fullbright', 'Immer hell'],
+    ['AntiLag', 'Weniger Effekte für mehr FPS'],
+  ],
+  Client: [
     ['HUD', 'FPS, Ping, Koordinaten und Modulliste'],
+    ['HUDEditor', 'HUD selbst verschieben'],
+    ['Friends', 'Freunde, die nicht angegriffen werden'],
+    ['Configs', 'Einstellungen speichern und laden'],
+    ['Themes', 'Mehrere Farbdesigns'],
+    ['ModulSuche', 'Suchfeld im Menü'],
+    ['DropdownGUI', 'Menü mit Spalten zum Aufklappen'],
+    ['UISounds', 'Töne im Menü'],
+    ['MenüMusik', 'Musik im Menü'],
+    ['BeatShake', 'Menü wackelt zur Musik'],
+    ['GUIAnimationen', 'Bewegtes Menü'],
   ],
 };
 
@@ -65,6 +135,7 @@ export async function page({ show }) {
         <div class="two"><label class="field"><span>Minecraft-Version</span><select name="mc"><option>1.21.11</option><option>1.21.4</option><option>1.21.1</option><option>Andere (unten angeben)</option></select></label>
           <div class="two" style="grid-template-columns:1fr 1fr"><label class="field"><span>Menü-Taste</span><input name="key" maxlength="20" value="Right Shift" /></label>
             <label class="field"><span>Farbe</span><input name="color" type="color" value="#7c3aed" style="padding:5px" /></label></div></div></section>
+      <input type="search" data-find placeholder="Modul suchen" aria-label="Modul suchen" /><p data-none hidden>Dieses Modul gibt es nicht in der Liste. Schreib es unten bei „Weitere Wünsche“ rein.</p>
       ${Object.entries(MODULES).map(([cat, list]) => html`<fieldset class="stack" data-cat><div class="row between"><h2>${cat}</h2><button class="btn slim" type="button" data-all>Alle auswählen</button></div>
         <div class="mods">${list.map(([n, d]) => html`<label class="choice"><input type="checkbox" data-m="${n}" /><span><strong>${n}</strong><br /><span class="small soft">${d}</span></span></label>`)}</div></fieldset>`)}
       <label class="field"><span>Weitere Wünsche</span><textarea name="extra" rows="4" maxlength="1200" placeholder="Andere Module, Aussehen vom Menü, Logo ..."></textarea></label>
@@ -91,6 +162,23 @@ export async function page({ show }) {
     draw();
   }));
   draw();
+  $('[data-find]', root).addEventListener('input', (e) => {
+    e.stopPropagation();
+    const t = e.target.value.toLowerCase().replace(/\s/g, '');
+    let any = false;
+    $$('[data-cat]', root).forEach((f) => {
+      let here = false;
+      $$('[data-m]', f).forEach((i) => {
+        const hit = i.closest('label').textContent.toLowerCase().replace(/\s/g, '').includes(t);
+        i.closest('label').hidden = !hit;
+        here ||= hit;
+      });
+      f.hidden = !here;
+      any ||= here;
+    });
+    $('[data-none]', root).hidden = any;
+  });
+  $('[data-find]', root).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
 
   const val = (n) => form.elements[n].value.trim();
   function text() {
@@ -116,9 +204,9 @@ export async function page({ show }) {
   }
   // Online-Version ohne Server: Text über Discord, E-Mail oder GitHub schicken.
   const gh = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
-  put(box, html`${s.discord_url ? html`<button class="btn main wide" value="discord">Kopieren und Discord öffnen</button>` : ''}
+  put(box, html`${hasChat() ? html`<button class="btn main wide" value="chat">Kopieren und Chat öffnen</button>` : ''}${s.discord_url ? html`<button class="btn main wide" value="discord">Kopieren und Discord öffnen</button>` : ''}
     ${s.contact_email ? html`<button class="btn wide ${s.discord_url ? '' : 'main'}" value="mail">Per E-Mail schicken</button>` : ''}
-    ${!s.discord_url && !s.contact_email && gh ? html`<button class="btn main wide" value="github">Über GitHub schicken</button><p class="small soft">Dafür brauchst du ein GitHub-Konto. Die Anfrage ist dort öffentlich.</p>` : ''}
+    ${!hasChat() && !s.discord_url && !s.contact_email && gh ? html`<button class="btn main wide" value="github">Über GitHub schicken</button><p class="small soft">Dafür brauchst du ein GitHub-Konto. Die Anfrage ist dort öffentlich.</p>` : ''}
     <button class="btn wide" value="copy">Text kopieren</button>`);
   let sender = 'copy';
   form.addEventListener('submit', (e) => { sender = e.submitter?.value || 'copy'; }, true);
@@ -129,6 +217,7 @@ export async function page({ show }) {
     if (how === 'github') { window.open(`https://github.com/${gh[1]}/${gh[0]}/issues/new?title=${encodeURIComponent(title())}&body=${encodeURIComponent(t)}`, '_blank', 'noopener'); return; }
     if (how === 'discord') window.open(s.discord_url, '_blank', 'noopener');
     await navigator.clipboard.writeText(t);
-    toast(how === 'discord' ? 'Kopiert. Füg den Text auf Discord mit Strg+V ein.' : 'Kopiert');
+    if (how === 'chat') openChat();
+    toast(how === 'chat' ? 'Kopiert. Füg den Text im Chat mit Strg+V ein.' : how === 'discord' ? 'Kopiert. Füg den Text auf Discord mit Strg+V ein.' : 'Kopiert');
   });
 }
