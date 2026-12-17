@@ -164,6 +164,13 @@ input[type=checkbox], input[type=radio] { width: 20px; height: 20px; margin: 2px
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
 .tabs a[aria-current] { background: var(--lila); color: #fff; }
 
+/* Eigener Client */
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.mods .choice { background: var(--panel); }
+.mods .choice:has(:checked) { background: #241a40; }
+.picked { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow-y: auto; }
+.picked:empty { display: none; }
+
 /* Screenshots einfügen */
 .drop { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; padding: 14px; border: 2px dashed #56507a; border-radius: 16px; }
 .drop.over { border-color: var(--lila-hell); background: #1b1530; }

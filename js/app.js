@@ -3,12 +3,14 @@ import { html, put, $, state, api, go, toast, isStatic } from './lib.js';
 import * as shop from './shop.js';
 import * as account from './account.js';
 import * as info from './info.js';
+import * as client from './client.js';
 import * as admin from './admin.js';
 
 const ROUTES = [
   ['/', shop.home],
   ['/mod/:slug', shop.mod],
   ['/kaufen/:slug', shop.checkout, 'customer'],
+  ['/client', client.page],
   ['/login', account.login],
   ['/registrieren', account.register],
   ['/bibliothek', account.library, 'customer'],
@@ -37,7 +39,7 @@ function chrome() {
   const here = location.pathname;
   const link = (href, label, on = here === href || here.startsWith(`${href}/`)) => html`<a href="${href}" ${on ? html`aria-current="page"` : ''}>${label}</a>`;
   put($('#top'), html`<div class="bar"><a class="brand" href="/"><img src="/img/icon.svg" alt="" /><span>${/^alt/i.test(s.name) ? html`${s.name.slice(0, 3)}<b>${s.name.slice(3)}</b>` : s.name}</span></a><nav aria-label="Hauptmenü">
-    ${link('/', 'Shop', here === '/' || here.startsWith('/mod/'))}${link('/hilfe', 'Hilfe')}
+    ${link('/', 'Shop', here === '/' || here.startsWith('/mod/'))}${link('/client', 'Eigener Client')}${link('/hilfe', 'Hilfe')}
     ${u ? html`${link('/bibliothek', 'Bibliothek')}${link('/konto', 'Konto')}` : isStatic ? '' : link('/login', 'Anmelden')}
     ${u?.role === 'admin' ? link('/admin', 'Admin') : ''}</nav></div>`);
   put($('#foot'), html`<div><span>Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.</span>
@@ -51,7 +53,7 @@ async function render() {
   const view = $('#view');
   document.dispatchEvent(new Event('leave'));
   chrome();
-  const hit = (isStatic ? ROUTES.filter((r) => [shop.home, shop.mod, info.help, info.privacy, info.imprint, info.licenses].includes(r.page)) : ROUTES).map((r) => ({ ...r, m: r.re.exec(location.pathname) })).find((r) => r.m);
+  const hit = (isStatic ? ROUTES.filter((r) => [shop.home, shop.mod, client.page, info.help, info.privacy, info.imprint, info.licenses].includes(r.page)) : ROUTES).map((r) => ({ ...r, m: r.re.exec(location.pathname) })).find((r) => r.m);
   const show = (title, content) => {
     if (mine !== token) return null;
     document.title = title ? `${title} – ${state.config.store.name}` : state.config.store.name;
